@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Mouse tester{% endblock %}
+{% block description %}Test mouse buttons, side buttons, double-click timing, scroll wheel and pointer movement in your browser.{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/mouse.css', v=asset_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Input module 02</span>
+    <h1>Mouse tester</h1>
+    <p>Exercise every button, the wheel and the sensor. Buttons light up as they are pressed, and movement is plotted live.</p>
+  </div>
+  <div class="page-head-actions">
+    <span class="status-badge status-badge--live"><span class="status-dot"></span>Pointer capture active</span>
+    <button class="btn btn-quiet" type="button" data-reset="mouse">{{ icon('reset', 16) }} Reset test</button>
+  </div>
+</div>
+
+<div class="notice-strip">
+  <span class="notice-icon">{{ icon('info', 17) }}</span>
+  <p><strong>Right-click is captured inside the test zones only.</strong> Your browser context menu is suppressed there so the right button can be tested. Scroll is captured in the wheel zone so the page stays still. Side buttons depend on browser and driver support.</p>
+</div>
+
+<div class="mouse-workbench">
+  <section class="panel mouse-chamber" aria-labelledby="mouseChamberTitle">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Button &amp; click lab</span>
+        <h2 id="mouseChamberTitle">Live mouse surface</h2>
+      </div>
+      <span class="live-tag"><span class="status-dot"></span> Listening</span>
+    </div>
+
+    <div class="mouse-chamber-grid">
+      <div class="mouse-visual-wrap js-mouse-zone">
+        <svg class="mouse-diagram" viewBox="0 0 240 340" role="img" aria-label="Mouse diagram. Buttons highlight when pressed.">
+          <defs>
+            <linearGradient id="mouseBody" x1="60" y1="10" x2="190" y2="330" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#16263f"/><stop offset="1" stop-color="#0a1322"/>
+            </linearGradient>
+            <linearGradient id="mouseBtn" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#213a5c"/><stop offset="1" stop-color="#122036"/>
+            </linearGradient>
+            <linearGradient id="mouseBtnActive" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+            <filter id="mouseGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <ellipse cx="120" cy="322" rx="58" ry="8" fill="rgba(0,0,0,.45)"/>
+          <path d="M78 24h84c27 0 48 22 48 49v162c0 48-39 87-87 87h-6c-48 0-87-39-87-87V73c0-27 21-49 48-49Z" fill="url(#mouseBody)" stroke="rgba(120,190,255,.26)" stroke-width="1.4"/>
+          <path class="mouse-part" data-mouse-btn="left" d="M78 24h40v104H44V73c0-27 15-49 34-49Z" fill="url(#mouseBtn)" stroke="rgba(120,190,255,.18)"/>
+          <path class="mouse-part" data-mouse-btn="right" d="M124 24h38c27 0 48 22 48 49v55h-86V24Z" fill="url(#mouseBtn)" stroke="rgba(120,190,255,.18)"/>
+          <path d="M120 24v104M44 128h152" stroke="rgba(110,160,220,.28)" stroke-width="1.2"/>
+          <g class="mouse-part" data-mouse-btn="middle">
+            <rect x="110" y="42" width="20" height="50" rx="10" fill="#0a1524" stroke="rgba(34,211,238,.5)" stroke-width="1.4"/>
+            <path d="M120 52v10M120 68v8" stroke="rgba(34,211,238,.75)" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <g class="mouse-part" data-mouse-btn="back">
+            <rect x="35" y="142" width="14" height="27" rx="7" fill="url(#mouseBtn)" stroke="rgba(120,190,255,.2)"/>
+          </g>
+          <g class="mouse-part" data-mouse-btn="forward">
+            <rect x="31" y="178" width="14" height="27" rx="7" fill="url(#mouseBtn)" stroke="rgba(120,190,255,.2)"/>
+          </g>
+          <circle cx="120" cy="212" r="3" fill="rgba(34,211,238,.45)"/>
+          <text x="78" y="74" fill="rgba(180,210,245,.45)" font-family="ui-monospace, monospace" font-size="10">L</text>
+          <text x="154" y="74" fill="rgba(180,210,245,.45)" font-family="ui-monospace, monospace" font-size="10">R</text>
+        </svg>
+        <div class="mouse-side-labels">
+          <span data-button-status="left"><i></i>Left</span>
+          <span data-button-status="right"><i></i>Right</span>
+          <span data-button-status="middle"><i></i>Middle</span>
+          <span data-button-status="back"><i></i>Back</span>
+          <span data-button-status="forward"><i></i>Forward</span>
+        </div>
+      </div>
+
+      <div class="click-pad js-mouse-zone" id="clickPad" tabindex="0" aria-label="Click test pad. Click anywhere inside to test mouse buttons.">
+        <span class="click-pad-corner click-pad-corner--tl"></span>
+        <span class="click-pad-corner click-pad-corner--tr"></span>
+        <span class="click-pad-corner click-pad-corner--bl"></span>
+        <span class="click-pad-corner click-pad-corner--br"></span>
+        <div class="click-reticle" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="click-pad-copy">
+          <span class="panel-kicker">Click target</span>
+          <strong>Click anywhere here</strong>
+          <p>Test left, right, middle and double-clicks. Ripples confirm each press.</p>
+        </div>
+        <div class="click-pad-stats">
+          <div><span>Total</span><strong data-mouse-stat="clicks">0</strong></div>
+          <div><span>Double</span><strong data-mouse-stat="doubleClicks">0</strong></div>
+          <div><span>Hold</span><strong data-mouse-stat="hold">0 ms</strong></div>
+        </div>
+        <div class="click-ripples" data-ripples aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="mouse-telemetry">
+      <div class="telemetry-item">
+        <span class="field-label">Active button</span>
+        <strong data-active-button>None</strong>
+      </div>
+      <div class="telemetry-item">
+        <span class="field-label">Last press</span>
+        <strong data-last-button>—</strong>
+      </div>
+      <div class="telemetry-item">
+        <span class="field-label">Double-click window</span>
+        <strong>400 ms</strong>
+      </div>
+      <div class="telemetry-item">
+        <span class="field-label">Detected buttons</span>
+        <strong><span data-buttons-detected>0</span> / 5</strong>
+      </div>
+    </div>
+  </section>
+
+  <aside class="mouse-side">
+    <section class="panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Click breakdown</span>
+          <h3>Button statistics</h3>
+        </div>
+        <span class="mono-value" data-mouse-stat="clicks">0</span>
+      </div>
+      <div class="click-breakdown">
+        <div class="breakdown-row" data-breakdown="left">
+          <span class="breakdown-label"><i class="btn-dot btn-dot--left"></i>Left</span>
+          <div class="breakdown-track"><span></span></div>
+          <strong data-mouse-stat="left">0</strong>
+        </div>
+        <div class="breakdown-row" data-breakdown="right">
+          <span class="breakdown-label"><i class="btn-dot btn-dot--right"></i>Right</span>
+          <div class="breakdown-track"><span></span></div>
+          <strong data-mouse-stat="right">0</strong>
+        </div>
+        <div class="breakdown-row" data-breakdown="middle">
+          <span class="breakdown-label"><i class="btn-dot btn-dot--middle"></i>Middle</span>
+          <div class="breakdown-track"><span></span></div>
+          <strong data-mouse-stat="middle">0</strong>
+        </div>
+        <div class="breakdown-row" data-breakdown="side">
+          <span class="breakdown-label"><i class="btn-dot btn-dot--side"></i>Side</span>
+          <div class="breakdown-track"><span></span></div>
+          <strong data-mouse-stat="side">0</strong>
+        </div>
+      </div>
+      <div class="double-click-card" data-double-flash>
+        <span class="double-icon">{{ icon('zap', 18) }}</span>
+        <div>
+          <strong><span data-mouse-stat="doubleClicks">0</span> double-clicks</strong>
+          <p>Two presses of the same button within 400 ms.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel tested-buttons-panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Coverage</span>
+          <h3>Button status</h3>
+        </div>
+        <span class="status-badge" data-mouse-coverage-badge><span class="status-dot"></span>0 / 5</span>
+      </div>
+      <div class="button-status-grid">
+        <span class="button-status" data-button-status="left"><i></i><span>Left</span><small>Not tested</small></span>
+        <span class="button-status" data-button-status="right"><i></i><span>Right</span><small>Not tested</small></span>
+        <span class="button-status" data-button-status="middle"><i></i><span>Middle</span><small>Not tested</small></span>
+        <span class="button-status" data-button-status="back"><i></i><span>Back</span><small>Not tested</small></span>
+        <span class="button-status" data-button-status="forward"><i></i><span>Forward</span><small>Not tested</small></span>
+      </div>
+      <p class="field-note">Browser support for buttons 3 and 4 varies. If they do nothing here, check them with your mouse vendor software.</p>
+    </section>
+  </aside>
+</div>
+
+<div class="mouse-grid">
+  <section class="panel movement-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Sensor &amp; movement</span>
+        <h3>Pointer trail</h3>
+      </div>
+      <button class="btn btn-quiet btn-sm" type="button" data-clear-trail>{{ icon('reset', 14) }} Clear trail</button>
+    </div>
+    <div class="movement-stage js-mouse-zone" id="movementStage">
+      <canvas id="movementCanvas" aria-label="Live pointer movement trail"></canvas>
+      <div class="movement-crosshair" id="movementCrosshair" aria-hidden="true">
+        <span class="crosshair-x"></span><span class="crosshair-y"></span><i></i>
+      </div>
+      <div class="movement-empty" data-movement-empty>
+        <span>{{ icon('mouse', 22) }}</span>
+        <strong>Move your mouse here</strong>
+        <p>The trail is drawn locally. Distance is an estimate, not a physical measurement.</p>
+      </div>
+      <div class="movement-readout">
+        <span><small>X</small><strong data-coord-x>0</strong></span>
+        <span><small>Y</small><strong data-coord-y>0</strong></span>
+      </div>
+    </div>
+    <div class="movement-stats">
+      <div><span>Distance</span><strong data-mouse-stat="distance">0 px</strong></div>
+      <div><span>Approx.</span><strong data-mouse-stat="distanceCm">0 cm</strong></div>
+      <div><span>Events</span><strong data-mouse-stat="moves">0</strong></div>
+      <div><span>Max X / Y</span><strong data-mouse-stat="maxXY">0 / 0</strong></div>
+    </div>
+  </section>
+
+  <section class="panel scroll-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Wheel</span>
+        <h3>Scroll tester</h3>
+      </div>
+      <span class="live-tag"><span class="status-dot"></span> Scroll inside</span>
+    </div>
+    <div class="scroll-zone js-mouse-zone" id="scrollZone" tabindex="0" aria-label="Scroll test zone. Use the mouse wheel inside this area.">
+      <div class="wheel-visual" aria-hidden="true">
+        <span class="wheel-arrow wheel-arrow--up">{{ icon('chevron', 16, 'rotate-270') }}</span>
+        <div class="wheel-track"><div class="wheel-bar" data-wheel-bar></div></div>
+        <span class="wheel-arrow wheel-arrow--down">{{ icon('chevron', 16, 'rotate-90') }}</span>
+      </div>
+      <div class="scroll-zone-copy">
+        <strong data-scroll-direction>Scroll up or down</strong>
+        <p data-scroll-last>Wheel activity will appear here.</p>
+      </div>
+      <div class="scroll-counts">
+        <div><span>Up</span><strong data-mouse-stat="scrollUp">0</strong></div>
+        <div><span>Down</span><strong data-mouse-stat="scrollDown">0</strong></div>
+        <div><span>Horizontal</span><strong data-mouse-stat="scrollHorizontal">0</strong></div>
+      </div>
+    </div>
+    <div class="scroll-summary">
+      <span>Scroll events</span>
+      <strong data-mouse-stat="scrollTotal">0</strong>
+      <span class="scroll-tip">Horizontal wheel support varies by browser and device.</span>
+    </div>
+  </section>
+</div>
+
+<section class="guide-grid">
+  <article class="guide-card"><span class="guide-num">01</span><h3>Click the pad</h3><p>Every press and release is logged. Press and hold to measure how long the button stays down.</p></article>
+  <article class="guide-card"><span class="guide-num">02</span><h3>Test the wheel</h3><p>Scroll inside the wheel zone. Up, down and horizontal deltas are counted without moving the page.</p></article>
+  <article class="guide-card"><span class="guide-num">03</span><h3>Interpret carefully</h3><p>Distance is derived from pointer coordinates. Side buttons may be remapped or hidden by the operating system.</p></article>
+</section>
+
+<dialog class="confirm-dialog" id="resetMouseDialog" aria-labelledby="resetMouseTitle">
+  <form method="dialog">
+    <div class="dialog-icon dialog-icon--danger">{{ icon('reset', 22) }}</div>
+    <h2 id="resetMouseTitle">Reset mouse test?</h2>
+    <p>Click counts, scroll activity, movement distance, double-clicks and button coverage will be cleared.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" value="cancel">Cancel</button>
+      <button class="btn btn-danger" value="confirm">{{ icon('reset', 15) }} Reset mouse</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/mouse.js', v=asset_version) }}" defer></script>{% endblock %}

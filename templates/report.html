@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Test report{% endblock %}
+{% block description %}Preview and download a professional TechOrigin KeyTest hardware report. Generated only when you choose to download it.{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/report.css', v=asset_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-head report-page-head">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Session output</span>
+    <h1>Test report</h1>
+    <p>Review everything detected in this session, add observations, then print or download a branded PDF.</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" type="button" data-report-print>{{ icon('print', 16) }} Print / save as PDF</button>
+    <button class="btn btn-primary" type="button" data-report-download>{{ icon('download', 16) }} Download PDF</button>
+  </div>
+</div>
+
+<div class="report-layout">
+  <aside class="report-controls">
+    <section class="panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Report options</span>
+          <h3>Make it yours</h3>
+        </div>
+      </div>
+      <label class="field">
+        <span class="field-label">Tester observations</span>
+        <textarea data-observations rows="6" maxlength="2000" placeholder="Optional: note which keys, buttons or sticks need a second look. Do not include personal information."></textarea>
+        <span class="field-hint"><span data-observation-count>0</span> / 2000 · stored locally</span>
+      </label>
+      <label class="switch-control switch-control--stacked">
+        <input type="checkbox" data-include-events checked>
+        <span class="switch-track"><span></span></span>
+        <span>
+          <strong>Include recent activity</strong>
+          <small>Adds the latest 20 input events to the PDF.</small>
+        </span>
+      </label>
+      <button class="btn btn-quiet btn-block" type="button" data-report-refresh>{{ icon('reset', 15) }} Refresh preview</button>
+    </section>
+
+    <section class="panel report-privacy">
+      <span class="privacy-icon">{{ icon('shield', 20) }}</span>
+      <div>
+        <h3>What leaves this browser?</h3>
+        <p><strong>Nothing, until you download.</strong> The preview and browser print use only local session data. Clicking “Download PDF” sends the report data once to the report generator; it is not stored, logged or linked to you.</p>
+      </div>
+    </section>
+
+    <section class="panel report-status-card">
+      <span class="panel-kicker">Readiness</span>
+      <div class="readiness-list">
+        <div><span>{{ icon('keyboard', 15) }} Keyboard</span><strong data-readiness="keyboard">Not tested</strong></div>
+        <div><span>{{ icon('mouse', 15) }} Mouse</span><strong data-readiness="mouse">Not tested</strong></div>
+        <div><span>{{ icon('gamepad', 15) }} Controller</span><strong data-readiness="gamepad">Not connected</strong></div>
+      </div>
+      <p class="field-note">A report can be generated at any stage. Inputs that were not tested are clearly marked — never called defective.</p>
+    </section>
+  </aside>
+
+  <section class="report-paper-wrap" aria-label="Report preview">
+    <div class="paper-toolbar">
+      <span><span class="status-dot"></span> Live preview</span>
+      <span class="mono-value">A4 · PRINT READY</span>
+    </div>
+    <article class="report-paper" id="reportPreview">
+      <header class="paper-header">
+        <div class="paper-brand">
+          <span class="paper-logo" aria-hidden="true">
+            <img src="{{ url_for('static', filename='images/techorigin-mark.png', v=asset_version) }}" alt="" width="256" height="256" decoding="async">
+          </span>
+          <div>
+            <span class="paper-eyebrow">TECHORIGIN</span>
+            <strong>KeyTest <span>diagnostic report</span></strong>
+          </div>
+        </div>
+        <div class="paper-meta">
+          <span>REPORT GENERATED</span>
+          <strong data-report-generated>—</strong>
+          <small>keytest.techorigin.online</small>
+        </div>
+      </header>
+
+      <div class="paper-intro">
+        <div>
+          <h1>Hardware input<br>test report</h1>
+          <p>Keyboard, mouse and controller inputs observed by the browser during this session.</p>
+        </div>
+        <div class="paper-summary">
+          <div><span>Keyboard</span><strong data-report-summary="keyboard">0%</strong><small>coverage</small></div>
+          <div><span>Mouse</span><strong data-report-summary="mouse">0</strong><small>clicks</small></div>
+          <div><span>Controller</span><strong data-report-summary="gamepad">0</strong><small>detected</small></div>
+          <div><span>Session</span><strong data-report-summary="duration">0:00</strong><small>duration</small></div>
+        </div>
+      </div>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>01</span><h2>Session &amp; environment</h2></div>
+        <table class="paper-table">
+          <tbody data-report-session></tbody>
+        </table>
+      </section>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>02</span><h2>Keyboard results</h2></div>
+        <div class="paper-stat-row" data-report-keyboard-stats></div>
+        <table class="paper-table">
+          <tbody data-report-keyboard-table></tbody>
+        </table>
+        <div class="paper-key-block">
+          <span class="paper-label">Detected keys</span>
+          <div class="key-chip-list" data-report-tested-keys></div>
+        </div>
+        <div class="paper-key-block">
+          <span class="paper-label">Not detected / untested</span>
+          <div class="key-chip-list key-chip-list--muted" data-report-untested-keys></div>
+        </div>
+        <p class="paper-note" data-report-layout-note></p>
+      </section>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>03</span><h2>Mouse results</h2></div>
+        <div class="paper-stat-row" data-report-mouse-stats></div>
+        <table class="paper-table">
+          <tbody data-report-mouse-table></tbody>
+        </table>
+        <div class="paper-key-block">
+          <span class="paper-label">Detected buttons</span>
+          <div class="key-chip-list" data-report-mouse-buttons></div>
+        </div>
+      </section>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>04</span><h2>Controller results</h2></div>
+        <div data-report-controllers></div>
+      </section>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>05</span><h2>Observations</h2></div>
+        <div class="paper-observation" data-report-observations>No additional observations were provided.</div>
+      </section>
+
+      <section class="paper-section" data-report-events-section>
+        <div class="paper-section-head"><span>06</span><h2>Recent activity</h2></div>
+        <table class="paper-table paper-table--events">
+          <thead><tr><th>Time</th><th>Device</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody data-report-events></tbody>
+        </table>
+      </section>
+
+      <section class="paper-section">
+        <div class="paper-section-head"><span>07</span><h2>Interpretation &amp; limitations</h2></div>
+        <ul class="paper-limitations">
+          <li>A result of “not detected” means no matching browser event was observed during this test — not that the hardware is defective.</li>
+          <li>Browser and operating-system shortcuts can consume keys before the page sees them. Fn-layer, media and vendor keys may be invisible.</li>
+          <li>Gamepad mappings vary by device and browser. Some browsers require a button press before a controller becomes visible.</li>
+          <li>Stick drift observations are indicative only. Polling, deadzones, calibration and firmware can affect readings.</li>
+          <li>Mouse movement distance is derived from pointer coordinates and is not a physical measurement.</li>
+          <li>Retest in a second browser before drawing conclusions. This tool does not replace professional hardware diagnostics.</li>
+        </ul>
+      </section>
+
+      <footer class="paper-footer">
+        <span>TechOrigin KeyTest · keytest.techorigin.online</span>
+        <span>Generated from a local browser session · no account, no analytics</span>
+      </footer>
+    </article>
+  </section>
+</div>
+
+<div class="report-progress" data-report-progress hidden role="status" aria-live="polite">
+  <span class="spinner"></span>
+  <strong>Building your PDF…</strong>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/report.js', v=asset_version) }}" defer></script>{% endblock %}

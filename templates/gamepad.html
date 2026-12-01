@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Controller &amp; joystick tester{% endblock %}
+{% block description %}Test gamepad buttons, D-pad, analog sticks, triggers, stick drift observations and deadzones with the browser Gamepad API.{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/gamepad.css', v=asset_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Input module 03</span>
+    <h1>Controller tester</h1>
+    <p>Inspect every button, axis and trigger the browser exposes. Connect a controller, press a button to wake it, and watch the live map.</p>
+  </div>
+  <div class="page-head-actions">
+    <span class="status-badge" data-controller-status><span class="status-dot"></span>Waiting for controller</span>
+    <button class="btn btn-quiet" type="button" data-reset="gamepad">{{ icon('reset', 16) }} Reset test</button>
+  </div>
+</div>
+
+<div class="notice-strip">
+  <span class="notice-icon">{{ icon('info', 17) }}</span>
+  <p><strong>Controllers need a wake-up press.</strong> Browsers only reveal a gamepad after you press a button. Some expose a standard mapping; others report raw indices. Names and labels below reflect what the browser detects.</p>
+</div>
+
+<section class="controller-strip">
+  <div class="panel controller-connection" id="controllerConnection">
+    <div class="controller-empty" id="gpEmpty">
+      <div class="controller-empty-art" aria-hidden="true">
+        <svg viewBox="0 0 120 80" fill="none">
+          <path d="M31 22h58c9 0 16 6 18 15l4 18c2 9-9 15-16 9l-11-9H36l-11 9c-7 6-18 0-16-9l4-18c2-9 9-15 18-15Z" fill="#0d1b2f" stroke="rgba(120,190,255,.3)"/>
+          <circle cx="43" cy="44" r="8" stroke="rgba(34,211,238,.5)"/><circle cx="82" cy="44" r="8" stroke="rgba(79,140,255,.5)"/>
+          <circle cx="43" cy="44" r="2" fill="#22d3ee"/><circle cx="82" cy="44" r="2" fill="#4f8cff"/>
+        </svg>
+        <span class="pulse-ring"></span>
+      </div>
+      <div class="controller-empty-copy">
+        <span class="panel-kicker">No active controller</span>
+        <h3>Connect a controller, then press any button</h3>
+        <p>USB, Bluetooth and virtual controllers are all exposed through the same Gamepad API. Chrome, Edge and Firefox generally require one button press before detection.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-poll-gamepads>{{ icon('activity', 15) }} Scan for controllers</button>
+      </div>
+    </div>
+
+    <div class="controller-connected" id="gpDetails" hidden>
+      <div class="controller-identity">
+        <span class="controller-mark">{{ icon('gamepad', 22) }}</span>
+        <div>
+          <span class="panel-kicker">Active controller</span>
+          <h3 data-gp="name">Controller</h3>
+          <p class="mono-value" data-gp="id">gamepad · index 0</p>
+        </div>
+      </div>
+      <div class="controller-tabs" id="controllerTabs" role="group" aria-label="Select controller"></div>
+      <div class="controller-facts">
+        <div><span>Index</span><strong data-gp="index">0</strong></div>
+        <div><span>Buttons</span><strong data-gp="buttons">0</strong></div>
+        <div><span>Axes</span><strong data-gp="axes">0</strong></div>
+        <div><span>Mapping</span><strong data-gp="mapping">unknown</strong></div>
+        <div><span>Timestamp</span><strong data-gp="timestamp">—</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gamepad-workbench">
+  <section class="panel controller-visual-panel" aria-labelledby="controllerVisualTitle">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Live controller map</span>
+        <h2 id="controllerVisualTitle">Button visualisation</h2>
+      </div>
+      <span class="live-tag" data-gp-live hidden><span class="status-dot"></span> Streaming</span>
+    </div>
+
+    <div class="controller-stage" data-standard-visual>
+      <svg class="controller-svg" viewBox="0 0 720 400" role="img" aria-label="Controller diagram with live button and stick indicators">
+        <defs>
+          <linearGradient id="padBody" x1="150" y1="90" x2="570" y2="360" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#182a44"/><stop offset="1" stop-color="#09111f"/>
+          </linearGradient>
+          <linearGradient id="padActive" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/>
+          </linearGradient>
+          <radialGradient id="padGlow" cx="50%" cy="50%" r="50%">
+            <stop stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="padBtnGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="360" cy="220" rx="284" ry="150" fill="url(#padGlow)"/>
+        <path d="M241 96h238c46 0 84 34 91 80l14 104c5 39-39 65-68 38l-55-50H259l-55 50c-29 27-73 1-68-38l14-104c7-46 45-80 91-80Z" fill="url(#padBody)" stroke="rgba(120,190,255,.24)" stroke-width="2"/>
+        <path d="M241 96h238c23 0 44 8 61 23" stroke="rgba(120,190,255,.18)" stroke-width="2" fill="none"/>
+
+        <!-- Triggers and bumpers -->
+        <g class="gp-part gp-trigger" data-gp-btn="6" data-trigger="left">
+          <rect x="182" y="50" width="118" height="38" rx="14" fill="#0a1423" stroke="rgba(120,190,255,.22)"/>
+          <rect class="gp-trigger-fill" x="182" y="50" width="118" height="38" rx="14" fill="url(#padActive)" opacity="0"/>
+          <text x="241" y="74" text-anchor="middle" fill="#9fb6d4" font-size="12" font-family="ui-monospace, monospace">LT · 6</text>
+        </g>
+        <g class="gp-part gp-trigger" data-gp-btn="7" data-trigger="right">
+          <rect x="420" y="50" width="118" height="38" rx="14" fill="#0a1423" stroke="rgba(120,190,255,.22)"/>
+          <rect class="gp-trigger-fill" x="420" y="50" width="118" height="38" rx="14" fill="url(#padActive)" opacity="0"/>
+          <text x="479" y="74" text-anchor="middle" fill="#9fb6d4" font-size="12" font-family="ui-monospace, monospace">RT · 7</text>
+        </g>
+        <g class="gp-part gp-button" data-gp-btn="4"><rect x="238" y="83" width="102" height="26" rx="10" fill="#122136" stroke="rgba(120,190,255,.22)"/><text x="289" y="100" text-anchor="middle" fill="#9fb6d4" font-size="10" font-family="ui-monospace, monospace">LB · 4</text></g>
+        <g class="gp-part gp-button" data-gp-btn="5"><rect x="380" y="83" width="102" height="26" rx="10" fill="#122136" stroke="rgba(120,190,255,.22)"/><text x="431" y="100" text-anchor="middle" fill="#9fb6d4" font-size="10" font-family="ui-monospace, monospace">RB · 5</text></g>
+
+        <!-- Left stick -->
+        <g class="gp-stick" data-gp-stick="left">
+          <circle cx="264" cy="186" r="50" fill="#08111e" stroke="rgba(120,190,255,.26)" stroke-width="2"/>
+          <circle cx="264" cy="186" r="34" fill="#0e1c30" stroke="rgba(34,211,238,.22)"/>
+          <circle class="gp-stick-dot" data-stick-dot="left" cx="264" cy="186" r="20" fill="url(#padActive)" opacity=".85"/>
+          <text x="264" y="256" text-anchor="middle" fill="#7f93b3" font-size="10" font-family="ui-monospace, monospace">L3 · 10</text>
+        </g>
+        <!-- Right stick -->
+        <g class="gp-stick" data-gp-stick="right">
+          <circle cx="456" cy="250" r="50" fill="#08111e" stroke="rgba(120,190,255,.26)" stroke-width="2"/>
+          <circle cx="456" cy="250" r="34" fill="#0e1c30" stroke="rgba(79,140,255,.22)"/>
+          <circle class="gp-stick-dot" data-stick-dot="right" cx="456" cy="250" r="20" fill="url(#padActive)" opacity=".85"/>
+          <text x="456" y="320" text-anchor="middle" fill="#7f93b3" font-size="10" font-family="ui-monospace, monospace">R3 · 11</text>
+        </g>
+
+        <!-- D-pad -->
+        <g class="gp-dpad">
+          <g class="gp-part gp-button" data-gp-btn="12"><rect x="316" y="142" width="28" height="30" rx="4" fill="#122136" stroke="rgba(120,190,255,.22)"/><path d="m330 152-6 7h12z" fill="#9fb6d4"/></g>
+          <g class="gp-part gp-button" data-gp-btn="13"><rect x="316" y="208" width="28" height="30" rx="4" fill="#122136" stroke="rgba(120,190,255,.22)"/><path d="m330 228 6-7h-12z" fill="#9fb6d4"/></g>
+          <g class="gp-part gp-button" data-gp-btn="14"><rect x="283" y="175" width="30" height="28" rx="4" fill="#122136" stroke="rgba(120,190,255,.22)"/><path d="m293 189 7-6v12z" fill="#9fb6d4"/></g>
+          <g class="gp-part gp-button" data-gp-btn="15"><rect x="347" y="175" width="30" height="28" rx="4" fill="#122136" stroke="rgba(120,190,255,.22)"/><path d="m367 189-7-6v12z" fill="#9fb6d4"/></g>
+          <circle cx="330" cy="190" r="8" fill="#0a1423" stroke="rgba(120,190,255,.2)"/>
+        </g>
+
+        <!-- Face buttons -->
+        <g class="gp-part gp-button" data-gp-btn="3"><circle cx="558" cy="154" r="20" fill="#122136" stroke="rgba(251,191,36,.5)"/><text x="558" y="159" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700" font-family="ui-monospace, monospace">Y</text></g>
+        <g class="gp-part gp-button" data-gp-btn="1"><circle cx="602" cy="192" r="20" fill="#122136" stroke="rgba(251,113,133,.5)"/><text x="602" y="197" text-anchor="middle" fill="#fb7185" font-size="12" font-weight="700" font-family="ui-monospace, monospace">B</text></g>
+        <g class="gp-part gp-button" data-gp-btn="2"><circle cx="514" cy="192" r="20" fill="#122136" stroke="rgba(96,165,250,.5)"/><text x="514" y="197" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700" font-family="ui-monospace, monospace">X</text></g>
+        <g class="gp-part gp-button" data-gp-btn="0"><circle cx="558" cy="230" r="20" fill="#122136" stroke="rgba(52,211,153,.5)"/><text x="558" y="235" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700" font-family="ui-monospace, monospace">A</text></g>
+
+        <!-- Menu buttons -->
+        <g class="gp-part gp-button" data-gp-btn="8"><rect x="299" y="248" width="36" height="15" rx="7" fill="#122136" stroke="rgba(120,190,255,.22)"/><text x="317" y="259" text-anchor="middle" fill="#9fb6d4" font-size="8" font-family="ui-monospace, monospace">SEL</text></g>
+        <g class="gp-part gp-button" data-gp-btn="9"><rect x="372" y="248" width="36" height="15" rx="7" fill="#122136" stroke="rgba(120,190,255,.22)"/><text x="390" y="259" text-anchor="middle" fill="#9fb6d4" font-size="8" font-family="ui-monospace, monospace">STA</text></g>
+        <g class="gp-part gp-button" data-gp-btn="16"><circle cx="360" cy="132" r="13" fill="#122136" stroke="rgba(120,190,255,.22)"/><text x="360" y="136" text-anchor="middle" fill="#9fb6d4" font-size="8" font-family="ui-monospace, monospace">HOME</text></g>
+      </svg>
+      <div class="controller-axis-labels" aria-hidden="true">
+        <span>Analogue input stream · buttons and axes update live</span>
+        <span class="mono-value" data-gp-stream>60 Hz poll</span>
+      </div>
+    </div>
+
+    <div class="visual-fallback" id="genericVisual" hidden>
+      <span class="controller-mark">{{ icon('layers', 22) }}</span>
+      <h3>Generic button map</h3>
+      <p>This controller does not report a standard mapping, so the diagram below uses its real indices. Use the button matrix to identify each control.</p>
+    </div>
+
+    <div class="controller-buttons-head">
+      <span class="panel-kicker">Detected buttons</span>
+      <span class="mono-value"><span data-gp-tested>0</span> / <span data-gp-total>0</span> tested</span>
+    </div>
+    <div class="button-matrix" id="buttonMatrix" aria-label="Controller button matrix">
+      <span class="matrix-empty">Connect a controller to populate the button map.</span>
+    </div>
+  </section>
+
+  <aside class="gamepad-side">
+    <section class="panel gp-coverage-card">
+      <div class="gp-coverage-head">
+        <div>
+          <span class="panel-kicker">Button coverage</span>
+          <h3>Testing completeness</h3>
+        </div>
+        <strong><span data-gp-coverage>0</span><small>%</small></strong>
+      </div>
+      <div class="progress-track"><span data-gp-coverage-bar style="width:0%"></span></div>
+      <div class="gp-facts">
+        <div><span>Tested</span><strong data-gp-tested>0</strong></div>
+        <div><span>Untested</span><strong data-gp-untested>0</strong></div>
+        <div><span>Axes</span><strong data-gp-axis-count>0</strong></div>
+      </div>
+      <p class="field-note">Coverage counts buttons that reported a press or analog value during this session.</p>
+    </section>
+
+    <section class="panel gp-axes-panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Axis telemetry</span>
+          <h3>Raw axis values</h3>
+        </div>
+        <span class="mono-value">−1 → +1</span>
+      </div>
+      <div class="axis-list" id="axisList">
+        <span class="matrix-empty">Axis values appear when a controller is active.</span>
+      </div>
+    </section>
+
+    <section class="panel gp-trigger-panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Analogue triggers</span>
+          <h3>Trigger pressure</h3>
+        </div>
+      </div>
+      <div class="trigger-meter" data-trigger-meter="left">
+        <div class="trigger-label"><span>Left trigger</span><strong data-trigger-value="left">0%</strong></div>
+        <div class="trigger-track"><span data-trigger-bar="left"></span></div>
+      </div>
+      <div class="trigger-meter" data-trigger-meter="right">
+        <div class="trigger-label"><span>Right trigger</span><strong data-trigger-value="right">0%</strong></div>
+        <div class="trigger-track"><span data-trigger-bar="right"></span></div>
+      </div>
+      <p class="field-note" data-trigger-note>Analog trigger values are shown when the browser exposes them as axes or analog buttons.</p>
+    </section>
+  </aside>
+</div>
+
+<section class="analog-grid">
+  <article class="panel stick-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Analogue stick</span>
+        <h3>Left stick · axes 0 / 1</h3>
+      </div>
+      <span class="mono-value" data-stick-center="left">X 0.000 · Y 0.000</span>
+    </div>
+    <div class="stick-playground">
+      <div class="stick-pad" id="leftStickPad">
+        <span class="stick-ring stick-ring--outer"></span>
+        <span class="stick-ring stick-ring--inner"></span>
+        <span class="stick-deadzone" data-deadzone="left"></span>
+        <span class="stick-axis-line stick-axis-line--x"></span>
+        <span class="stick-axis-line stick-axis-line--y"></span>
+        <span class="stick-knob" data-stick-knob="left"></span>
+      </div>
+      <div class="stick-numbers">
+        <div><span>X</span><strong data-axis-x="left">0.000</strong><small data-axis-x-pct="left">0%</small></div>
+        <div><span>Y</span><strong data-axis-y="left">0.000</strong><small data-axis-y-pct="left">0%</small></div>
+        <div><span>Magnitude</span><strong data-axis-mag="left">0%</strong><small>from center</small></div>
+        <div><span>Range</span><strong data-axis-range="left">0.000</strong><small>observed max</small></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel stick-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Analogue stick</span>
+        <h3>Right stick · axes 2 / 3</h3>
+      </div>
+      <span class="mono-value" data-stick-center="right">X 0.000 · Y 0.000</span>
+    </div>
+    <div class="stick-playground">
+      <div class="stick-pad" id="rightStickPad">
+        <span class="stick-ring stick-ring--outer"></span>
+        <span class="stick-ring stick-ring--inner"></span>
+        <span class="stick-deadzone" data-deadzone="right"></span>
+        <span class="stick-axis-line stick-axis-line--x"></span>
+        <span class="stick-axis-line stick-axis-line--y"></span>
+        <span class="stick-knob" data-stick-knob="right"></span>
+      </div>
+      <div class="stick-numbers">
+        <div><span>X</span><strong data-axis-x="right">0.000</strong><small data-axis-x-pct="right">0%</small></div>
+        <div><span>Y</span><strong data-axis-y="right">0.000</strong><small data-axis-y-pct="right">0%</small></div>
+        <div><span>Magnitude</span><strong data-axis-mag="right">0%</strong><small>from center</small></div>
+        <div><span>Range</span><strong data-axis-range="right">0.000</strong><small>observed max</small></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="panel drift-panel">
+  <div class="drift-copy">
+    <span class="panel-kicker">Neutral position observation</span>
+    <h3>Stick drift watch</h3>
+    <p>Release both sticks, then run a neutral sample. The browser watches for small axis offsets. Results are observations only — deadzones, calibration, firmware and polling all affect readings.</p>
+    <div class="drift-actions">
+      <button class="btn btn-primary btn-sm" type="button" data-drift-start>{{ icon('target', 15) }} Run 3-second observation</button>
+      <label class="deadzone-control">
+        <span>Deadzone overlay <strong data-deadzone-value>12%</strong></span>
+        <input type="range" min="0" max="40" value="12" step="1" data-deadzone-slider aria-label="Deadzone overlay percentage">
+      </label>
+    </div>
+  </div>
+  <div class="drift-result" data-drift-result>
+    <div class="drift-gauge" aria-hidden="true"><span data-drift-needle></span></div>
+    <div class="drift-result-copy">
+      <span class="panel-kicker">Observation</span>
+      <strong data-drift-status>Not sampled yet</strong>
+      <p data-drift-detail>No controller connected.</p>
+    </div>
+  </div>
+</section>
+
+<section class="guide-grid">
+  <article class="guide-card"><span class="guide-num">01</span><h3>Press every control</h3><p>Face buttons, shoulders, D-pad, stick clicks and menu buttons. Each detected button is marked and counted.</p></article>
+  <article class="guide-card"><span class="guide-num">02</span><h3>Move both sticks</h3><p>Trace the full circle, then let go. Watch X/Y values return toward zero and note the observed maximum range.</p></article>
+  <article class="guide-card"><span class="guide-num">03</span><h3>Do not over-diagnose</h3><p>Small center offsets can be normal. Verify any concern in another browser or with the controller's calibration tool.</p></article>
+</section>
+
+<dialog class="confirm-dialog" id="resetGamepadDialog" aria-labelledby="resetGamepadTitle">
+  <form method="dialog">
+    <div class="dialog-icon dialog-icon--danger">{{ icon('reset', 22) }}</div>
+    <h2 id="resetGamepadTitle">Reset controller test?</h2>
+    <p>Button coverage, axis ranges and drift observations for all controllers will be cleared.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" value="cancel">Cancel</button>
+      <button class="btn btn-danger" value="confirm">{{ icon('reset', 15) }} Reset controller</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/gamepad.js', v=asset_version) }}" defer></script>{% endblock %}

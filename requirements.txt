@@ -1,0 +1,4 @@
+Flask>=3.1,<4
+gunicorn>=23,<28
+reportlab>=4.2,<6
+pytest>=8,<10

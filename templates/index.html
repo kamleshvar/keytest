@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Test keyboard, mouse &amp; controller{% endblock %}
+{% block description %}Test your keyboard, mouse, gamepad and joystick in the browser. Live input detection, coverage tracking and a downloadable PDF report. No install, no account.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-line"></span> TechOrigin hardware diagnostics</span>
+    <h1>Know every input.<br><em>Trust every key.</em></h1>
+    <p class="hero-lead">
+      A precision input lab for your keyboard, mouse and controller. Watch every press, click,
+      axis and trigger respond in real time — then export a clean diagnostic report.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.keyboard') }}">
+        {{ icon('play', 17) }} Start keyboard test
+      </a>
+      <a class="btn btn-ghost" href="{{ url_for('main.report') }}">
+        {{ icon('file', 17) }} Build report
+      </a>
+    </div>
+    <ul class="hero-assurance">
+      <li>{{ icon('check', 14) }} No install</li>
+      <li>{{ icon('check', 14) }} No account</li>
+      <li>{{ icon('check', 14) }} Runs locally</li>
+    </ul>
+  </div>
+
+  <div class="core-visual" aria-hidden="true">
+    <div class="core-glow"></div>
+    <div class="core-ring core-ring--outer"></div>
+    <div class="core-ring core-ring--inner"></div>
+    <div class="core-sweep"></div>
+    <div class="core-center">
+      <span class="core-kicker">Keyboard coverage</span>
+      <strong data-hero-coverage>0<small>%</small></strong>
+      <span class="core-sub" data-hero-coverage-sub>0 of 104 keys detected</span>
+    </div>
+    <span class="orbit-chip orbit-chip--kbd"><span class="status-dot" data-orbit="keyboard"></span>Keyboard</span>
+    <span class="orbit-chip orbit-chip--mouse"><span class="status-dot" data-orbit="mouse"></span>Mouse</span>
+    <span class="orbit-chip orbit-chip--pad"><span class="status-dot" data-orbit="gamepad"></span>Controller</span>
+    <span class="orbit-node orbit-node--1"></span>
+    <span class="orbit-node orbit-node--2"></span>
+    <span class="orbit-node orbit-node--3"></span>
+  </div>
+</section>
+
+<section class="stat-grid" aria-label="Session overview">
+  <article class="stat-card">
+    <div class="stat-icon stat-icon--cyan">{{ icon('keyboard', 19) }}</div>
+    <div class="stat-body">
+      <span class="stat-label">Keys detected</span>
+      <strong class="stat-value"><span data-stat="keys">0</span><span class="stat-fraction">/<span data-stat="keys-total">104</span></span></strong>
+      <span class="stat-meta"><span data-stat="keyboard-pct">0%</span> coverage</span>
+    </div>
+    <div class="stat-spark" aria-hidden="true"><span data-bar="keyboard" style="height:4%"></span></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon stat-icon--blue">{{ icon('mouse', 19) }}</div>
+    <div class="stat-body">
+      <span class="stat-label">Mouse clicks</span>
+      <strong class="stat-value" data-stat="clicks">0</strong>
+      <span class="stat-meta"><span data-stat="double-clicks">0</span> double · <span data-stat="buttons">0</span>/5 buttons</span>
+    </div>
+    <div class="stat-spark" aria-hidden="true"><span data-bar="mouse" style="height:4%"></span></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon stat-icon--violet">{{ icon('gamepad', 19) }}</div>
+    <div class="stat-body">
+      <span class="stat-label">Controllers</span>
+      <strong class="stat-value"><span data-stat="gamepads">0</span><span class="stat-fraction"> connected</span></strong>
+      <span class="stat-meta" data-stat="gamepad-meta">Press a button to wake</span>
+    </div>
+    <div class="stat-spark" aria-hidden="true"><span data-bar="gamepad" style="height:4%"></span></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon stat-icon--green">{{ icon('clock', 19) }}</div>
+    <div class="stat-body">
+      <span class="stat-label">Session time</span>
+      <strong class="stat-value" data-stat="duration">0:00</strong>
+      <span class="stat-meta">Started in this browser</span>
+    </div>
+    <div class="stat-spark" aria-hidden="true"><span data-bar="duration" style="height:34%"></span></div>
+  </article>
+</section>
+
+<section class="section-heading">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Choose a test</span>
+    <h2>Three devices. One diagnostic surface.</h2>
+  </div>
+  <p>Test in any order. Progress is kept in this browser session and powers your report.</p>
+</section>
+
+<section class="test-grid">
+  <article class="test-card test-card--keyboard" data-test-card="keyboard">
+    <div class="test-card-top">
+      <span class="test-icon test-icon--cyan">{{ icon('keyboard', 24) }}</span>
+      <span class="status-badge" data-test-badge="keyboard"><span class="status-dot"></span>Ready</span>
+    </div>
+    <div class="test-art" aria-hidden="true">
+      <svg viewBox="0 0 280 116" fill="none">
+        <rect x="8" y="10" width="264" height="96" rx="11" fill="url(#kbdGrad)" stroke="rgba(120,190,255,.22)"/>
+        <g fill="rgba(195,225,255,.22)">
+          <rect x="22" y="22" width="16" height="13" rx="3"/><rect x="42" y="22" width="16" height="13" rx="3"/><rect x="62" y="22" width="16" height="13" rx="3"/><rect x="82" y="22" width="16" height="13" rx="3"/><rect x="102" y="22" width="16" height="13" rx="3"/><rect x="122" y="22" width="16" height="13" rx="3"/><rect x="142" y="22" width="16" height="13" rx="3"/><rect x="162" y="22" width="16" height="13" rx="3"/><rect x="182" y="22" width="16" height="13" rx="3"/><rect x="202" y="22" width="16" height="13" rx="3"/><rect x="222" y="22" width="16" height="13" rx="3"/><rect x="242" y="22" width="16" height="13" rx="3"/>
+          <rect x="22" y="40" width="22" height="13" rx="3"/><rect x="48" y="40" width="16" height="13" rx="3"/><rect x="68" y="40" width="16" height="13" rx="3"/><rect x="88" y="40" width="16" height="13" rx="3"/><rect x="108" y="40" width="16" height="13" rx="3"/><rect x="128" y="40" width="16" height="13" rx="3"/><rect x="148" y="40" width="16" height="13" rx="3"/><rect x="168" y="40" width="16" height="13" rx="3"/><rect x="188" y="40" width="16" height="13" rx="3"/><rect x="208" y="40" width="16" height="13" rx="3"/><rect x="228" y="40" width="30" height="13" rx="3"/>
+          <rect x="22" y="58" width="28" height="13" rx="3"/><rect x="54" y="58" width="16" height="13" rx="3"/><rect x="74" y="58" width="16" height="13" rx="3"/><rect x="94" y="58" width="16" height="13" rx="3"/><rect x="114" y="58" width="16" height="13" rx="3"/><rect x="134" y="58" width="16" height="13" rx="3"/><rect x="154" y="58" width="16" height="13" rx="3"/><rect x="174" y="58" width="16" height="13" rx="3"/><rect x="194" y="58" width="16" height="13" rx="3"/><rect x="214" y="58" width="44" height="13" rx="3"/>
+          <rect x="22" y="76" width="38" height="13" rx="3"/><rect x="64" y="76" width="16" height="13" rx="3"/><rect x="84" y="76" width="16" height="13" rx="3"/><rect x="104" y="76" width="16" height="13" rx="3"/><rect x="124" y="76" width="16" height="13" rx="3"/><rect x="144" y="76" width="16" height="13" rx="3"/><rect x="164" y="76" width="16" height="13" rx="3"/><rect x="184" y="76" width="16" height="13" rx="3"/><rect x="204" y="76" width="54" height="13" rx="3"/>
+        </g>
+        <rect x="96" y="94" width="88" height="4" rx="2" fill="rgba(34,211,238,.5)"/>
+        <defs><linearGradient id="kbdGrad" x1="8" y1="10" x2="272" y2="106"><stop stop-color="#0d1b2f"/><stop offset="1" stop-color="#08111f"/></linearGradient></defs>
+      </svg>
+    </div>
+    <h3>Keyboard tester</h3>
+    <p>104-key visual keyboard with press, release, repeat and rollover detection.</p>
+    <div class="test-card-meta">
+      <span data-detail="keyboard">0 / 104 keys detected</span>
+      <a class="text-link" href="{{ url_for('main.keyboard') }}">Open test {{ icon('arrow', 15) }}</a>
+    </div>
+  </article>
+
+  <article class="test-card test-card--mouse" data-test-card="mouse">
+    <div class="test-card-top">
+      <span class="test-icon test-icon--blue">{{ icon('mouse', 24) }}</span>
+      <span class="status-badge" data-test-badge="mouse"><span class="status-dot"></span>Ready</span>
+    </div>
+    <div class="test-art" aria-hidden="true">
+      <svg viewBox="0 0 280 116" fill="none">
+        <rect x="8" y="10" width="264" height="96" rx="11" fill="url(#mouseGrad)" stroke="rgba(120,190,255,.22)"/>
+        <path d="M112 18h56c12 0 20 9 20 21v32c0 17-13 29-29 29h-38c-16 0-29-12-29-29V39c0-12 8-21 20-21Z" fill="#0b1729" stroke="rgba(130,190,255,.28)"/>
+        <path d="M112 18h28v29h-49V39c0-12 8-21 21-21Z" fill="rgba(79,140,255,.18)"/>
+        <path d="M168 18h0c12 0 20 9 20 21v8h-48V18h28Z" fill="rgba(34,211,238,.12)"/>
+        <rect x="133" y="31" width="14" height="23" rx="7" fill="rgba(34,211,238,.5)"/>
+        <path d="M91 45h97M140 78v20" stroke="rgba(120,190,255,.2)"/>
+        <circle cx="224" cy="40" r="18" stroke="rgba(79,140,255,.35)" stroke-dasharray="3 6"/>
+        <path d="M224 32v16M216 40h16" stroke="rgba(34,211,238,.75)" stroke-width="1.4"/>
+        <defs><linearGradient id="mouseGrad" x1="8" y1="10" x2="272" y2="106"><stop stop-color="#0d1b2f"/><stop offset="1" stop-color="#08111f"/></linearGradient></defs>
+      </svg>
+    </div>
+    <h3>Mouse tester</h3>
+    <p>Clicks, side buttons, double-click timing, scroll and movement distance.</p>
+    <div class="test-card-meta">
+      <span data-detail="mouse">0 clicks recorded</span>
+      <a class="text-link" href="{{ url_for('main.mouse') }}">Open test {{ icon('arrow', 15) }}</a>
+    </div>
+  </article>
+
+  <article class="test-card test-card--gamepad" data-test-card="gamepad">
+    <div class="test-card-top">
+      <span class="test-icon test-icon--violet">{{ icon('gamepad', 24) }}</span>
+      <span class="status-badge" data-test-badge="gamepad"><span class="status-dot"></span>Waiting</span>
+    </div>
+    <div class="test-art" aria-hidden="true">
+      <svg viewBox="0 0 280 116" fill="none">
+        <rect x="8" y="10" width="264" height="96" rx="11" fill="url(#padGrad)" stroke="rgba(120,190,255,.22)"/>
+        <path d="M96 32h88c13 0 24 9 27 22l6 27c2 10-10 18-18 11l-15-13h-88l-15 13c-8 7-20-1-18-11l6-27c3-13 14-22 27-22Z" fill="#0b1729" stroke="rgba(130,190,255,.28)"/>
+        <circle cx="113" cy="58" r="13" stroke="rgba(34,211,238,.4)"/><circle cx="113" cy="58" r="5" fill="rgba(34,211,238,.5)"/>
+        <circle cx="172" cy="71" r="12" stroke="rgba(79,140,255,.4)"/><circle cx="172" cy="71" r="4" fill="rgba(79,140,255,.6)"/>
+        <circle cx="160" cy="50" r="4.5" fill="rgba(52,211,153,.8)"/><circle cx="173" cy="42" r="4.5" fill="rgba(251,191,36,.8)"/><circle cx="186" cy="50" r="4.5" fill="rgba(251,113,133,.8)"/><circle cx="173" cy="58" r="4.5" fill="rgba(96,165,250,.8)"/>
+        <path d="M102 38h8M106 34v8M190 38h8" stroke="rgba(130,190,255,.5)"/>
+        <defs><linearGradient id="padGrad" x1="8" y1="10" x2="272" y2="106"><stop stop-color="#0d1b2f"/><stop offset="1" stop-color="#08111f"/></linearGradient></defs>
+      </svg>
+    </div>
+    <h3>Controller tester</h3>
+    <p>Buttons, D-pad, analog sticks, triggers, deadzones and neutral drift watch.</p>
+    <div class="test-card-meta">
+      <span data-detail="gamepad">No controller detected</span>
+      <a class="text-link" href="{{ url_for('main.gamepad') }}">Open test {{ icon('arrow', 15) }}</a>
+    </div>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel session-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Session overview</span>
+        <h3>Testing progress</h3>
+      </div>
+      <button class="btn btn-quiet btn-sm" type="button" data-reset-session>{{ icon('reset', 15) }} Reset session</button>
+    </div>
+
+    <div class="progress-stack">
+      <div class="progress-row">
+        <div class="progress-head">
+          <span>{{ icon('keyboard', 15) }} Keyboard</span>
+          <strong data-progress-label="keyboard">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Keyboard coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress="keyboard"><span></span></div>
+        <span class="progress-note" data-progress-note="keyboard">0 of 104 keys detected</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head">
+          <span>{{ icon('mouse', 15) }} Mouse</span>
+          <strong data-progress-label="mouse">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Mouse button coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress="mouse"><span></span></div>
+        <span class="progress-note" data-progress-note="mouse">0 of 5 buttons detected</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head">
+          <span>{{ icon('gamepad', 15) }} Controller</span>
+          <strong data-progress-label="gamepad">—</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Controller button coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress="gamepad"><span></span></div>
+        <span class="progress-note" data-progress-note="gamepad">No controller detected</span>
+      </div>
+    </div>
+
+    <div class="browser-support">
+      <span class="panel-kicker">Browser capability</span>
+      <div class="support-grid">
+        <span class="support-chip" data-support="keyboard"><span class="status-dot"></span>Keyboard events</span>
+        <span class="support-chip" data-support="pointer"><span class="status-dot"></span>Pointer events</span>
+        <span class="support-chip" data-support="gamepad"><span class="status-dot"></span>Gamepad API</span>
+        <span class="support-chip" data-support="storage"><span class="status-dot"></span>Local storage</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel activity-panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-kicker">Live input log</span>
+        <h3>Recent activity</h3>
+      </div>
+      <a class="text-link" href="{{ url_for('main.history') }}">Full log {{ icon('arrow', 15) }}</a>
+    </div>
+    <ul class="mini-activity" data-recent-activity>
+      <li class="empty-row">
+        <span class="empty-icon">{{ icon('activity', 20) }}</span>
+        <div><strong>No input yet</strong><p>Press a key or click to begin. Events appear here instantly.</p></div>
+      </li>
+    </ul>
+    <div class="activity-foot">
+      <span class="status-dot"></span> Monitoring keyboard, pointer and gamepad input locally
+    </div>
+  </article>
+</section>
+
+<section class="privacy-banner">
+  <div class="privacy-icon">{{ icon('shield', 22) }}</div>
+  <div>
+    <strong>Private by design.</strong>
+    <p>All testing runs locally in your browser. Nothing is uploaded — no keys, clicks, movements or controller data. A report is only sent to the server if you explicitly download the PDF.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('main.about') }}">Privacy details</a>
+</section>
+
+<dialog class="confirm-dialog" id="resetSessionDialog" aria-labelledby="resetSessionTitle">
+  <form method="dialog">
+    <div class="dialog-icon dialog-icon--danger">{{ icon('reset', 22) }}</div>
+    <h2 id="resetSessionTitle">Reset this test session?</h2>
+    <p>This clears detected keys, mouse statistics, controller coverage and the live event log from this browser. It cannot be undone.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" value="cancel">Keep session</button>
+      <button class="btn btn-danger" value="confirm">{{ icon('reset', 15) }} Reset everything</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

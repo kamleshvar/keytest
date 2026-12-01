@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="error-page">
+  <span class="error-code">404</span>
+  <span class="eyebrow"><span class="eyebrow-line"></span> Signal lost</span>
+  <h1>This input doesn't exist.</h1>
+  <p>The page you requested is not part of the test bench. Return to the dashboard and pick a device to test.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ icon('target', 16) }} Back to dashboard</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.keyboard') }}">Keyboard test</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Keyboard tester{% endblock %}
+{% block description %}Test every key on your keyboard in the browser. Live press, release, repeat and rollover detection with coverage tracking.{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/keyboard.css', v=asset_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Input module 01</span>
+    <h1>Keyboard tester</h1>
+    <p>Press every key you want to verify. The virtual board mirrors live press and release events, then remembers what was detected.</p>
+  </div>
+  <div class="page-head-actions">
+    <div class="segmented" role="group" aria-label="Keyboard layout">
+      <button class="segmented-btn is-active" type="button" data-layout="full" aria-pressed="true">Full <span>104</span></button>
+      <button class="segmented-btn" type="button" data-layout="tkl" aria-pressed="false">TKL <span>87</span></button>
+      <button class="segmented-btn" type="button" data-layout="compact" aria-pressed="false">75% <span>84</span></button>
+      <button class="segmented-btn" type="button" data-layout="mini" aria-pressed="false">60% <span>61</span></button>
+    </div>
+    <button class="btn btn-quiet" type="button" data-reset="keyboard">{{ icon('reset', 16) }} Reset test</button>
+  </div>
+</div>
+
+<div class="notice-strip">
+  <span class="notice-icon">{{ icon('info', 17) }}</span>
+  <p><strong>Some keys may be reserved.</strong> Fn-layer keys, media keys, Print Screen, browser shortcuts and OS combinations can be intercepted before the page sees them. A missing response here does not mean the key is broken.</p>
+</div>
+
+<div class="keyboard-workbench">
+  <section class="panel keyboard-panel" aria-labelledby="keyboardPanelTitle">
+    <div class="keyboard-toolbar">
+      <div class="capture-state">
+        <span class="capture-dot"></span>
+        <span id="keyboardPanelTitle" class="capture-label">Live capture</span>
+        <span class="capture-sub">Listening for physical key events</span>
+      </div>
+      <div class="keyboard-toolbar-meta">
+        <span class="mono-label" data-last-code>—</span>
+        <span class="toolbar-divider"></span>
+        <span data-press-count>0 presses</span>
+      </div>
+    </div>
+
+    <div class="keyboard-scroll">
+      <div class="keyboard-frame">
+        <div class="keyboard-brandline" aria-hidden="true">
+          <span>KT·104 / INPUT MATRIX</span>
+          <span class="brandline-center"><i></i> ACTIVE</span>
+          <span>ANSI / USB HID</span>
+        </div>
+        <div class="keyboard" id="keyboard" data-layout="full" aria-label="Interactive virtual keyboard">
+          <div class="kb-main" id="kbMain"></div>
+          <div class="kb-nav" id="kbNav"></div>
+          <div class="kb-numpad" id="kbNumpad"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="keyboard-footer">
+      <div class="key-legend">
+        <span><i class="legend-key"></i> Untested</span>
+        <span><i class="legend-key legend-key--tested"></i> Detected</span>
+        <span><i class="legend-key legend-key--pressed"></i> Pressed</span>
+      </div>
+      <span class="scroll-hint">{{ icon('arrow', 14) }} Scroll the board horizontally on narrow screens</span>
+    </div>
+  </section>
+
+  <aside class="keyboard-side">
+    <section class="panel coverage-card">
+      <div class="coverage-ring" data-keyboard-ring style="--pct:0">
+        <div class="coverage-ring-inner">
+          <strong data-coverage>0<small>%</small></strong>
+          <span>covered</span>
+        </div>
+      </div>
+      <div class="coverage-copy">
+        <span class="panel-kicker">Keyboard coverage</span>
+        <h3><span data-tested-count>0</span> of <span data-total-count>104</span> keys</h3>
+        <p><span data-untested-count>104</span> keys still untested on this layout.</p>
+      </div>
+      <div class="coverage-stats">
+        <div><span>Tested</span><strong data-tested-count>0</strong></div>
+        <div><span>Untested</span><strong data-untested-count>104</strong></div>
+        <div><span>Presses</span><strong data-press-total>0</strong></div>
+      </div>
+    </section>
+
+    <section class="panel last-key-card">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Last detected input</span>
+          <h3>Key inspector</h3>
+        </div>
+        <span class="live-tag"><span class="status-dot"></span> Live</span>
+      </div>
+      <div class="last-key-display" aria-live="polite">
+        <div class="last-key-cap" data-last-key-label>—</div>
+        <div class="last-key-info">
+          <span class="mono-value" data-last-code>KeyboardEvent.code</span>
+          <span class="last-key-meta"><span data-last-key-name>Waiting for input</span> · <span data-last-duration>0 ms</span></span>
+          <span class="repeat-flag" data-repeat-flag hidden>{{ icon('zap', 12) }} Repeat detected</span>
+        </div>
+      </div>
+      <div class="held-block">
+        <span class="field-label">Currently held <span class="count-pill" data-held-count>0</span></span>
+        <div class="held-keys" data-held-keys aria-live="polite">
+          <span class="held-empty">No keys held</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rollover-card">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Simultaneous input</span>
+          <h3>Rollover monitor</h3>
+        </div>
+        <span class="mono-value" data-max-simultaneous>0 keys</span>
+      </div>
+      <div class="rollover-meter">
+        <div class="rollover-bars" data-rollover-bars aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p data-rollover-note>Hold several keys at once to observe your keyboard's rollover behavior.</p>
+      </div>
+      <div class="modifier-grid" data-modifier-grid>
+        {% for code, label in [('ShiftLeft','L Shift'), ('ShiftRight','R Shift'), ('ControlLeft','L Ctrl'), ('ControlRight','R Ctrl'), ('AltLeft','L Alt'), ('AltRight','R Alt'), ('MetaLeft','L Meta'), ('MetaRight','R Meta')] %}
+        <span class="modifier-chip" data-modifier="{{ code }}">{{ label }}</span>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+
+<section class="guide-grid">
+  <article class="guide-card">
+    <span class="guide-num">01</span>
+    <h3>Press, then release</h3>
+    <p>Each key turns cyan while held, then settles into a green detected state. Presses and releases are tracked separately.</p>
+  </article>
+  <article class="guide-card">
+    <span class="guide-num">02</span>
+    <h3>Test combinations</h3>
+    <p>Hold modifier clusters and multiple keys to check ghosting and rollover. Actual limits depend on your keyboard hardware.</p>
+  </article>
+  <article class="guide-card">
+    <span class="guide-num">03</span>
+    <h3>Know the limits</h3>
+    <p>Browsers cannot see Fn, media or vendor keys in many cases. KeyboardEvent.code is shown so you can verify exact physical keys.</p>
+  </article>
+</section>
+
+<dialog class="confirm-dialog" id="resetKeyboardDialog" aria-labelledby="resetKeyboardTitle">
+  <form method="dialog">
+    <div class="dialog-icon dialog-icon--danger">{{ icon('reset', 22) }}</div>
+    <h2 id="resetKeyboardTitle">Reset keyboard test?</h2>
+    <p>Detected keys, press counts, repeats and rollover records for this session will be cleared.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" value="cancel">Cancel</button>
+      <button class="btn btn-danger" value="confirm">{{ icon('reset', 15) }} Reset keyboard</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/keyboard.js', v=asset_version) }}" defer></script>{% endblock %}

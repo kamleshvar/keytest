@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Live input history{% endblock %}
+{% block description %}A local, live log of keyboard, mouse and gamepad events from your current TechOrigin KeyTest session.{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/history.css', v=asset_version) }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><span class="eyebrow-line"></span> Session telemetry</span>
+    <h1>Live input history</h1>
+    <p>A lightweight event log for this browser session. Continuous movement is summarised so the feed stays readable.</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-quiet" type="button" data-history-toggle-pause>{{ icon('pause', 16) }} <span>Pause log</span></button>
+    <button class="btn btn-quiet btn-danger-text" type="button" data-history-clear>{{ icon('trash', 16) }} Clear history</button>
+  </div>
+</div>
+
+<div class="history-toolbar panel">
+  <div class="filter-group" role="group" aria-label="Filter events by device">
+    <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All events</button>
+    <button class="filter-btn" type="button" data-filter="keyboard" aria-pressed="false">Keyboard</button>
+    <button class="filter-btn" type="button" data-filter="mouse" aria-pressed="false">Mouse</button>
+    <button class="filter-btn" type="button" data-filter="gamepad" aria-pressed="false">Controller</button>
+    <button class="filter-btn" type="button" data-filter="session" aria-pressed="false">Session</button>
+  </div>
+  <div class="toolbar-right">
+    <label class="switch-control">
+      <input type="checkbox" data-autoscroll checked>
+      <span class="switch-track"><span></span></span>
+      <span>Auto-scroll</span>
+    </label>
+    <span class="status-badge" data-log-state><span class="status-dot"></span>Recording</span>
+  </div>
+</div>
+
+<div class="history-grid">
+  <section class="panel history-panel" aria-labelledby="historyTitle">
+    <div class="history-head">
+      <div>
+        <span class="panel-kicker">Event stream</span>
+        <h2 id="historyTitle">This session</h2>
+      </div>
+      <span class="mono-value"><span data-event-count>0</span> events</span>
+    </div>
+    <div class="history-columns" aria-hidden="true">
+      <span>Time</span><span>Device</span><span>Event</span><span>Input / detail</span>
+    </div>
+    <div class="event-list" id="eventList" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="history-empty" data-history-empty>
+        <span class="empty-icon">{{ icon('activity', 24) }}</span>
+        <strong>No events recorded yet</strong>
+        <p>Start a keyboard, mouse or controller test. Browser-detectable activity will stream in here.</p>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('main.keyboard') }}">Open keyboard test</a>
+      </div>
+    </div>
+    <div class="history-foot">
+      <span><span class="status-dot"></span> Stored in sessionStorage only · capped at 300 recent events</span>
+      <span class="mono-value" data-history-updated>—</span>
+    </div>
+  </section>
+
+  <aside class="history-side">
+    <section class="panel">
+      <div class="panel-head panel-head--tight">
+        <div>
+          <span class="panel-kicker">Session totals</span>
+          <h3>Event summary</h3>
+        </div>
+      </div>
+      <div class="history-summary">
+        <div><span class="summary-dot summary-dot--keyboard"></span><span>Keyboard</span><strong data-summary="keyboard">0</strong></div>
+        <div><span class="summary-dot summary-dot--mouse"></span><span>Mouse</span><strong data-summary="mouse">0</strong></div>
+        <div><span class="summary-dot summary-dot--gamepad"></span><span>Controller</span><strong data-summary="gamepad">0</strong></div>
+        <div><span class="summary-dot summary-dot--session"></span><span>Session</span><strong data-summary="session">0</strong></div>
+      </div>
+      <div class="session-clock">
+        <span>Session started</span>
+        <strong data-session-started>—</strong>
+        <span>Duration</span>
+        <strong data-session-duration>0:00</strong>
+      </div>
+    </section>
+
+    <section class="panel privacy-mini">
+      <span class="privacy-icon">{{ icon('shield', 20) }}</span>
+      <div>
+        <h3>Local only</h3>
+        <p>Keyboard codes, pointer positions and gamepad values never leave this browser. Clear the log at any time, or reset the whole session from the dashboard.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <span class="panel-kicker">Noise control</span>
+      <h3>How this log works</h3>
+      <ul class="ticks">
+        <li>{{ icon('check', 14) }} Key down and key up events</li>
+        <li>{{ icon('check', 14) }} Clicks, scroll and holds</li>
+        <li>{{ icon('check', 14) }} Controller buttons and triggers</li>
+        <li>{{ icon('check', 14) }} Axis updates throttled to 1.5 s</li>
+        <li>{{ icon('check', 14) }} Maximum 300 events kept</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<dialog class="confirm-dialog" id="clearHistoryDialog" aria-labelledby="clearHistoryTitle">
+  <form method="dialog">
+    <div class="dialog-icon dialog-icon--danger">{{ icon('trash', 22) }}</div>
+    <h2 id="clearHistoryTitle">Clear the live log?</h2>
+    <p>All recorded events from this browser session will be removed. Test progress and coverage will not be affected.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" value="cancel">Cancel</button>
+      <button class="btn btn-danger" value="confirm">{{ icon('trash', 15) }} Clear events</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/history.js', v=asset_version) }}" defer></script>{% endblock %}

@@ -1,0 +1,103 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hardware input testing{% endblock %} · TechOrigin KeyTest</title>
+  <meta name="description" content="{% block description %}Free browser-based keyboard, mouse, gamepad and joystick testing. Private, instant and install-free.{% endblock %}">
+  <meta name="theme-color" content="#05070d">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/techorigin-mark.png', v=asset_version) }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/techorigin-mark.png', v=asset_version) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v=asset_version) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v=asset_version) }}">
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css', v=asset_version) }}">
+  <script src="{{ url_for('static', filename='js/app.js', v=asset_version) }}"></script>
+</head>
+<body data-page="{{ page }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="TechOrigin KeyTest home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/techorigin-mark.png', v=asset_version) }}" alt="" width="256" height="256" decoding="async">
+        </span>
+        <span class="brand-text">
+          <strong>TechOrigin <span>KeyTest</span></strong>
+          <small>Hardware diagnostics</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="session-pill" id="sessionPill" title="Connected controllers are detected locally">
+          <span class="status-dot"></span>
+          <span data-gp-status>Local session</span>
+        </span>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
+          <span class="theme-icon theme-icon--moon">{{ icon('moon', 18) }}</span>
+          <span class="theme-icon theme-icon--sun">{{ icon('sun', 18) }}</span>
+        </button>
+      </div>
+
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="{{ url_for('main.index') }}" class="nav-link" {% if page == 'dashboard' %}aria-current="page"{% endif %}>
+          {{ icon('target', 16) }}<span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('main.keyboard') }}" class="nav-link" {% if page == 'keyboard' %}aria-current="page"{% endif %}>
+          {{ icon('keyboard', 16) }}<span>Keyboard</span>
+        </a>
+        <a href="{{ url_for('main.mouse') }}" class="nav-link" {% if page == 'mouse' %}aria-current="page"{% endif %}>
+          {{ icon('mouse', 16) }}<span>Mouse</span>
+        </a>
+        <a href="{{ url_for('main.gamepad') }}" class="nav-link" {% if page == 'gamepad' %}aria-current="page"{% endif %}>
+          {{ icon('gamepad', 16) }}<span>Controller</span>
+        </a>
+        <a href="{{ url_for('main.history') }}" class="nav-link" {% if page == 'history' %}aria-current="page"{% endif %}>
+          {{ icon('activity', 16) }}<span>Live log</span>
+        </a>
+        <a href="{{ url_for('main.report') }}" class="nav-link" {% if page == 'report' %}aria-current="page"{% endif %}>
+          {{ icon('file', 16) }}<span>Report</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark--sm" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/techorigin-mark.png', v=asset_version) }}" alt="" width="256" height="256" loading="lazy" decoding="async">
+        </span>
+        <div>
+          <strong>TechOrigin KeyTest</strong>
+          <p>All testing runs locally in your browser. Nothing is uploaded.</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="{{ url_for('main.about') }}">About &amp; privacy</a>
+        <a href="{{ url_for('main.report') }}">Test report</a>
+        <a href="https://techorigin.online" rel="noopener">techorigin.online</a>
+      </nav>
+    </div>
+    <div class="footer-meta">
+      <span>© <span data-current-year>2026</span> TechOrigin</span>
+      <span>Built for browsers. No account. No tracking.</span>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

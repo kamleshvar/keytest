@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}About &amp; privacy{% endblock %}
+{% block description %}How TechOrigin KeyTest works, what the browser can and cannot detect, and why your input data never leaves your device.{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <span class="eyebrow"><span class="eyebrow-line"></span> About TechOrigin KeyTest</span>
+  <h1>A diagnostic utility that respects the device it tests.</h1>
+  <p>KeyTest is a free browser-based input lab. It uses standard web APIs to observe keyboard, pointer and gamepad activity in real time, then turns your session into a clear report. No account, no install, no telemetry.</p>
+</section>
+
+<div class="about-grid">
+  <section class="panel about-copy">
+    <span class="panel-kicker">How it works</span>
+    <h2>Browser events, visualised.</h2>
+    <p>Each test page listens for the events your browser already exposes. Keyboard tests use <code>keydown</code> and <code>keyup</code> plus <code>KeyboardEvent.code</code> to identify physical keys. Mouse tests use pointer events and wheel deltas inside isolated test zones. Controller tests poll the Gamepad API with <code>requestAnimationFrame</code> and read only the exposed buttons and axes.</p>
+    <p>Detected inputs are kept in <code>localStorage</code> so progress survives page navigation. The event feed lives in <code>sessionStorage</code>. Both stay inside this browser and can be cleared from the dashboard or the live log at any time.</p>
+
+    <span class="panel-kicker">Privacy</span>
+    <h2>Nothing is uploaded by the tester.</h2>
+    <p>There is no database, no login, no analytics, no tracking cookie and no third-party script. Keyboard codes, pointer measurements and controller values are never sent to this server. The only network request that can contain test data happens when you explicitly click <strong>Download PDF</strong>: the report payload is sent once to the PDF route, rendered in memory and returned to you. It is not stored or logged.</p>
+
+    <span class="panel-kicker">What the browser cannot see</span>
+    <h2>Honest limits.</h2>
+    <ul class="ticks">
+      <li>{{ icon('info', 15) }} Fn-layer, media, macro and vendor keys are often invisible to web pages.</li>
+      <li>{{ icon('info', 15) }} OS and browser shortcuts can reserve keys and combinations before a page receives them.</li>
+      <li>{{ icon('info', 15) }} Gamepad mappings differ. Controllers may need a button press before detection.</li>
+      <li>{{ icon('info', 15) }} Analog drift readings are observations, not a diagnosis. Deadzones and calibration affect values.</li>
+      <li>{{ icon('info', 15) }} Mouse side buttons and horizontal scrolling depend on browser and driver support.</li>
+      <li>{{ icon('info', 15) }} Movement distance is computed from pointer coordinates and is not a physical measurement.</li>
+    </ul>
+  </section>
+
+  <aside class="about-side">
+    <section class="panel about-fact">
+      <span class="about-icon">{{ icon('shield', 22) }}</span>
+      <h3>Privacy first</h3>
+      <p>No accounts. No database. No analytics. No external scripts. Test data stays in your browser session.</p>
+    </section>
+    <section class="panel about-fact">
+      <span class="about-icon">{{ icon('zap', 22) }}</span>
+      <h3>No install</h3>
+      <p>Everything runs in a modern browser using the Keyboard, Pointer and Gamepad APIs. Nothing to download or configure.</p>
+    </section>
+    <section class="panel about-fact">
+      <span class="about-icon">{{ icon('file', 22) }}</span>
+      <h3>Portable results</h3>
+      <p>Print the preview or download a branded PDF generated on demand. Incomplete tests are labelled clearly, not called failures.</p>
+    </section>
+    <section class="panel about-fact about-fact--brand">
+      <img class="about-brand-logo" src="{{ url_for('static', filename='images/techorigin-wordmark.png', v=asset_version) }}" alt="TechOrigin" width="640" height="214" loading="lazy" decoding="async">
+      <span class="panel-kicker">TechOrigin</span>
+      <h3>Built for the web.</h3>
+      <p>KeyTest is part of the TechOrigin toolset — focused, fast utilities with no unnecessary friction.</p>
+      <a class="text-link" href="https://techorigin.online" rel="noopener">Visit TechOrigin {{ icon('arrow-up-right', 15) }}</a>
+    </section>
+  </aside>
+</div>
+
+<section class="privacy-banner">
+  <div class="privacy-icon">{{ icon('shield', 22) }}</div>
+  <div>
+    <strong>Questions about a reading?</strong>
+    <p>A missing input is never presented as a hardware defect. Retest in another browser or use your device manufacturer's diagnostic tool before drawing conclusions.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('main.report') }}">Build a report</a>
+</section>
+{% endblock %}
